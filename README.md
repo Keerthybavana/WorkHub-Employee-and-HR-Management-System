@@ -22,4 +22,4 @@ employees, departments, plants, leave requests, timesheets and performance revie
 ## Sprint 1 - Database
 Design and create WorkHubDB: ER diagram, DDL scripts, sample data and constraint verification.
 
-Status: in progress
+Status: Completed.
