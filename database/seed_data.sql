@@ -1,61 +1,4 @@
-CREATE DATABASE IF NOT EXISTS WorkHubDB;
-USE WorkHubDB;
 
-CREATE TABLE Plant (
-    PlantID    INT AUTO_INCREMENT PRIMARY KEY,
-    PlantName  VARCHAR(100) NOT NULL,
-    City       VARCHAR(50)  NOT NULL
-);
-
-CREATE TABLE Department (
-    DepartmentID    INT AUTO_INCREMENT PRIMARY KEY,
-    DepartmentName  VARCHAR(100) NOT NULL,
-    PlantID         INT,
-    FOREIGN KEY (PlantID) REFERENCES Plant(PlantID)
-);
-
-CREATE TABLE Employee (
-    EmployeeID    INT AUTO_INCREMENT PRIMARY KEY,
-    FirstName     VARCHAR(50)  NOT NULL,
-    LastName      VARCHAR(50)  NOT NULL,
-    Email         VARCHAR(100) NOT NULL UNIQUE,
-    DepartmentID  INT,
-    ManagerID     INT,
-    HireDate      DATE NOT NULL,
-    Salary        DECIMAL(12,2) CHECK (Salary >= 0),
-    FOREIGN KEY (DepartmentID) REFERENCES Department(DepartmentID),
-    FOREIGN KEY (ManagerID)    REFERENCES Employee(EmployeeID)
-);
-
-CREATE TABLE LeaveRequest (
-    LeaveID     INT AUTO_INCREMENT PRIMARY KEY,
-    EmployeeID  INT NOT NULL,
-    LeaveType   VARCHAR(30) NOT NULL,
-    StartDate   DATE NOT NULL,
-    EndDate     DATE NOT NULL,
-    Status      VARCHAR(20) DEFAULT 'Pending',
-    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID)
-);
-
-CREATE TABLE Timesheet (
-    TimesheetID    INT AUTO_INCREMENT PRIMARY KEY,
-    EmployeeID     INT NOT NULL,
-    WorkDate       DATE NOT NULL,
-    HoursWorked    DECIMAL(4,2) CHECK (HoursWorked >= 0),
-    OvertimeHours  DECIMAL(4,2) DEFAULT 0,
-    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID)
-);
-
-CREATE TABLE PerformanceReview (
-    ReviewID    INT AUTO_INCREMENT PRIMARY KEY,
-    EmployeeID  INT NOT NULL,
-    ReviewerID  INT,
-    ReviewDate  DATE NOT NULL,
-    Rating      INT CHECK (Rating BETWEEN 1 AND 5),
-    Comments    VARCHAR(500),
-    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
-    FOREIGN KEY (ReviewerID) REFERENCES Employee(EmployeeID)
-);
 
 USE WorkHubDB;
 
@@ -109,3 +52,51 @@ INSERT INTO Employee (FirstName, LastName, Email, DepartmentID, ManagerID, HireD
 ('Ajay',    'Chopra',  'ajay.chopra@workhub.com',   5, 3, '2021-03-23', 54000.00),
 ('Keerthi', 'Mohan',   'keerthi.mohan@workhub.com', 7, 3, '2022-09-12', 45500.00),
 ('Faisal',  'Ahmed',   'faisal.ahmed@workhub.com',  1, 2, '2023-08-07', 40000.00);
+
+USE WorkHubDB;
+
+INSERT INTO LeaveRequest (EmployeeID, LeaveType, StartDate, EndDate, Status) VALUES
+(6,  'Casual Leave', '2026-11-03', '2026-11-04', 'Approved'),
+(7,  'Sick Leave',   '2026-11-10', '2026-11-12', 'Approved'),
+(8,  'Annual Leave', '2026-12-21', '2026-12-31', 'Pending'),
+(9,  'Casual Leave', '2026-11-18', '2026-11-18', 'Rejected'),
+(10, 'Sick Leave',   '2026-10-05', '2026-10-07', 'Approved'),
+(11, 'Annual Leave', '2026-12-15', '2026-12-19', 'Pending'),
+(12, 'Casual Leave', '2026-11-25', '2026-11-26', 'Approved'),
+(13, 'Sick Leave',   '2026-11-30', '2026-11-30', 'Approved'),
+(14, 'Annual Leave', '2027-01-04', '2027-01-08', 'Pending'),
+(15, 'Casual Leave', '2026-10-22', '2026-10-23', 'Rejected'),
+(16, 'Sick Leave',   '2026-11-16', '2026-11-17', 'Approved'),
+(17, 'Annual Leave', '2026-12-28', '2027-01-02', 'Pending'),
+(18, 'Casual Leave', '2026-11-06', '2026-11-06', 'Approved'),
+(19, 'Sick Leave',   '2026-12-01', '2026-12-02', 'Pending');
+
+INSERT INTO PerformanceReview (EmployeeID, ReviewerID, ReviewDate, Rating, Comments) VALUES
+(6,  2, '2026-06-30', 4, 'Strong communication and reliable with HR documentation.'),
+(7,  1, '2026-06-30', 5, 'Excellent technical skills and takes ownership.'),
+(8,  1, '2026-06-30', 4, 'Good progress, needs to improve time estimation.'),
+(9,  3, '2026-06-30', 3, 'Meets expectations, can improve punctuality.'),
+(10, 3, '2026-06-30', 4, 'Consistent output and good teamwork.'),
+(11, 3, '2026-06-30', 5, 'Outstanding quality checks, zero defects this half.'),
+(12, 4, '2026-06-30', 3, 'Accurate work, should take more initiative.'),
+(13, 4, '2026-06-30', 2, 'Needs improvement in meeting deadlines.'),
+(14, 5, '2026-06-30', 4, 'Handles dispatch schedules well.'),
+(15, 5, '2026-06-30', 3, 'Average performance, training recommended.'),
+(16, 3, '2026-06-30', 4, 'Dependable with equipment maintenance.'),
+(17, 4, '2026-06-30', 5, 'Exceeded sales targets for two quarters.'),
+(18, 4, '2026-06-30', 3, 'Improving steadily, good attitude.'),
+(19, 5, '2026-06-30', 4, 'Good vendor coordination.');
+
+INSERT INTO Timesheet (EmployeeID, WorkDate, HoursWorked, OvertimeHours)
+WITH RECURSIVE d (n) AS (
+    SELECT 0
+    UNION ALL
+    SELECT n + 1 FROM d WHERE n < 13
+)
+SELECT e.EmployeeID,
+       DATE_ADD('2026-11-02', INTERVAL d.n DAY),
+       8.00 + ((e.EmployeeID + d.n) % 3) * 0.5,
+       IF((e.EmployeeID + d.n) % 4 = 0, 1.50, 0)
+FROM Employee e
+CROSS JOIN d
+WHERE DAYOFWEEK(DATE_ADD('2026-11-02', INTERVAL d.n DAY)) NOT IN (1, 7);
